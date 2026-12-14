@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from todo import views
 
 app_name = "todo"
 

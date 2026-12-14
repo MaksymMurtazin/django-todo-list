@@ -2,7 +2,7 @@ from typing import ClassVar
 
 from django import forms
 
-from .models import Task
+from todo.models import Task
 
 
 class TaskForm(forms.ModelForm):

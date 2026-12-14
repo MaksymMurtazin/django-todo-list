@@ -1,14 +1,14 @@
 from typing import ClassVar
 
 from django.db.models import F
-from django.http import Http404
+from django.http import Http404, HttpRequest, HttpResponse
 from django.shortcuts import redirect
 from django.urls import reverse_lazy
 from django.views.decorators.http import require_POST
 from django.views.generic import CreateView, DeleteView, ListView, UpdateView
 
-from .forms import TaskForm
-from .models import Tag, Task
+from todo.forms import TaskForm
+from todo.models import Tag, Task
 
 
 class TaskListView(ListView):
@@ -35,7 +35,7 @@ class TaskDeleteView(DeleteView):
 
 
 @require_POST
-def toggle_task(request, pk):
+def toggle_task(request: HttpRequest, pk: int) -> HttpResponse:
     updated = Task.objects.filter(pk=pk).update(is_done=~F("is_done"))
     if not updated:
         raise Http404("Task not found")

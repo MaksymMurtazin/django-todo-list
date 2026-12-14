@@ -4,18 +4,18 @@ from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
 
-from .models import Tag, Task
+from todo.models import Tag, Task
 
 
 class TaskTests(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.home = Tag.objects.create(name="home")
         cls.shop = Tag.objects.create(name="shop")
         cls.task = Task.objects.create(content="Buy carrots")
         cls.task.tags.add(cls.shop)
 
-    def test_home_orders_each_status_by_creation_time(self):
+    def test_home_orders_each_status_by_creation_time(self) -> None:
         done = Task.objects.create(content="Wash dishes", is_done=True)
         newest = Task.objects.create(content="Clean windows")
         older = Task.objects.create(content="Do laundry", is_done=True)
@@ -30,13 +30,13 @@ class TaskTests(TestCase):
             self.assertContains(response, label)
         self.assertNotContains(response, "Deadline:")
 
-    def test_tags_are_prefetched_for_all_tasks(self):
+    def test_tags_are_prefetched_for_all_tasks(self) -> None:
         for i in range(4):
             Task.objects.create(content=f"Item {i}").tags.add(self.home, self.shop)
         with self.assertNumQueries(2):
             self.client.get("/")
 
-    def test_create_with_only_content(self):
+    def test_create_with_only_content(self) -> None:
         response = self.client.post(reverse("todo:task-create"), {"content": "Read"})
         self.assertRedirects(response, "/")
         task = Task.objects.get(content="Read")
@@ -45,7 +45,7 @@ class TaskTests(TestCase):
         self.assertFalse(task.tags.exists())
         self.assertIsNotNone(task.created_at)
 
-    def test_create_with_deadline_and_shared_tags(self):
+    def test_create_with_deadline_and_shared_tags(self) -> None:
         response = self.client.post(
             reverse("todo:task-create"),
             {
@@ -63,7 +63,7 @@ class TaskTests(TestCase):
         edit = self.client.get(reverse("todo:task-update", args=[task.pk]))
         self.assertContains(edit, 'value="2026-10-16T14:30"')
 
-    def test_update_replaces_tags_and_preserves_creation_date(self):
+    def test_update_replaces_tags_and_preserves_creation_date(self) -> None:
         created = self.task.created_at
         response = self.client.post(
             reverse("todo:task-update", args=[self.task.pk]),
@@ -76,14 +76,14 @@ class TaskTests(TestCase):
         self.assertEqual(self.task.created_at, created)
         self.assertQuerySetEqual(self.task.tags.all(), [self.home])
 
-    def test_invalid_task_is_not_saved(self):
+    def test_invalid_task_is_not_saved(self) -> None:
         for data in ({"content": " "}, {"content": "Read", "deadline": "invalid"}):
             with self.subTest(data=data):
                 response = self.client.post(reverse("todo:task-create"), data)
                 self.assertTrue(response.context["form"].errors)
                 self.assertEqual(Task.objects.count(), 1)
 
-    def test_complete_and_undo_require_post_and_csrf(self):
+    def test_complete_and_undo_require_post_and_csrf(self) -> None:
         url = reverse("todo:task-toggle", args=[self.task.pk])
         self.assertEqual(self.client.get(url).status_code, 405)
         self.assertEqual(Client(enforce_csrf_checks=True).post(url).status_code, 403)
@@ -92,11 +92,11 @@ class TaskTests(TestCase):
             self.task.refresh_from_db()
             self.assertEqual(self.task.is_done, status)
 
-    def test_toggle_unknown_task(self):
+    def test_toggle_unknown_task(self) -> None:
         response = self.client.post(reverse("todo:task-toggle", args=[999]))
         self.assertEqual(response.status_code, 404)
 
-    def test_delete_task_leaves_tags(self):
+    def test_delete_task_leaves_tags(self) -> None:
         url = reverse("todo:task-delete", args=[self.task.pk])
         self.assertContains(self.client.get(url), self.task.content)
         self.assertTrue(Task.objects.exists())
@@ -107,27 +107,27 @@ class TaskTests(TestCase):
 
 class TagTests(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls) -> None:
         cls.tag = Tag.objects.create(name="work")
         cls.task = Task.objects.create(content="Check email")
         cls.task.tags.add(cls.tag)
 
-    def test_create_and_list_tag(self):
+    def test_create_and_list_tag(self) -> None:
         response = self.client.post(reverse("todo:tag-create"), {"name": "home"})
         self.assertRedirects(response, "/tags/")
         self.assertContains(self.client.get("/tags/"), "home")
 
-    def test_duplicate_tag_is_rejected(self):
+    def test_duplicate_tag_is_rejected(self) -> None:
         response = self.client.post(reverse("todo:tag-create"), {"name": "work"})
         self.assertIn("name", response.context["form"].errors)
         self.assertEqual(Tag.objects.count(), 1)
 
-    def test_rename_appears_on_home_page(self):
+    def test_rename_appears_on_home_page(self) -> None:
         url = reverse("todo:tag-update", args=[self.tag.pk])
         self.assertRedirects(self.client.post(url, {"name": "office"}), "/tags/")
         self.assertContains(self.client.get("/"), "office")
 
-    def test_delete_tag_keeps_task(self):
+    def test_delete_tag_keeps_task(self) -> None:
         url = reverse("todo:tag-delete", args=[self.tag.pk])
         self.assertContains(self.client.get(url), self.tag.name)
         self.assertTrue(Tag.objects.exists())
@@ -136,7 +136,7 @@ class TagTests(TestCase):
         self.assertFalse(self.task.tags.exists())
         self.assertFalse(Tag.objects.exists())
 
-    def test_navigation_on_every_page(self):
+    def test_navigation_on_every_page(self) -> None:
         for model, obj in (("task", self.task), ("tag", self.tag)):
             for action in ("list", "create", "update", "delete"):
                 args = [obj.pk] if action in ("update", "delete") else []
