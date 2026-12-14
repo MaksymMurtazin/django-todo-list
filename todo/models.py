@@ -1,3 +1,5 @@
+from typing import Any
+
 from django.db import models
 
 
@@ -6,6 +8,16 @@ class Tag(models.Model):
 
     class Meta:
         ordering = ("id",)
+
+    def clean(self) -> None:
+        super().clean()
+        if self.name:
+            self.name = self.name.strip().casefold()
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        # Direct ORM writes skip model validation.
+        self.clean()
+        super().save(*args, **kwargs)
 
     def __str__(self) -> str:
         return self.name

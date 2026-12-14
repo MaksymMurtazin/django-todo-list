@@ -1,5 +1,6 @@
 from datetime import timedelta
 
+from django.db import IntegrityError, transaction
 from django.test import Client, TestCase
 from django.urls import reverse
 from django.utils import timezone
@@ -121,6 +122,26 @@ class TagTests(TestCase):
         response = self.client.post(reverse("todo:tag-create"), {"name": "work"})
         self.assertIn("name", response.context["form"].errors)
         self.assertEqual(Tag.objects.count(), 1)
+
+    def test_tag_creation_ignores_case(self) -> None:
+        Tag.objects.create(name="home")
+        response = self.client.post(reverse("todo:tag-create"), {"name": "Home"})
+        self.assertIn("name", response.context["form"].errors)
+        self.assertEqual(Tag.objects.filter(name__iexact="home").count(), 1)
+
+    def test_tag_update_cannot_duplicate_another_name(self) -> None:
+        other = Tag.objects.create(name="home")
+        url = reverse("todo:tag-update", args=[other.pk])
+        response = self.client.post(url, {"name": "WORK"})
+        self.assertIn("name", response.context["form"].errors)
+        other.refresh_from_db()
+        self.assertEqual(other.name, "home")
+
+    def test_direct_tag_creation_normalizes_unicode(self) -> None:
+        tag = Tag.objects.create(name="Робота")
+        self.assertEqual(tag.name, "робота")
+        with self.assertRaises(IntegrityError), transaction.atomic():
+            Tag.objects.create(name="РОБОТА")
 
     def test_rename_appears_on_home_page(self) -> None:
         url = reverse("todo:tag-update", args=[self.tag.pk])

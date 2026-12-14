@@ -20,7 +20,9 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Open [Home](http://127.0.0.1:8000/) to add tasks or [Tags](http://127.0.0.1:8000/tags/) to create tags. Each task can have several tags. Deleting a tag keeps the tasks that used it. Times are displayed and entered in the Europe/Kyiv time zone.
+Open [Home](http://127.0.0.1:8000/) to add tasks or [Tags](http://127.0.0.1:8000/tags/) to create tags. Each task can have several tags. Tag names are stored in lowercase, so `Home` and `home` identify the same tag. Deleting a tag keeps the tasks that used it. Times are displayed and entered in the Europe/Kyiv time zone.
+
+When upgrading an existing database, back it up before running `python manage.py migrate`. Migration 0002 merges duplicate tags and keeps their task associations. Rolling back the migration cannot restore the original spellings.
 
 For the three tasks and tags shown in the pull request, run `python manage.py loaddata demo` after migration on an empty database. The fixture uses fixed IDs and can overwrite records with those IDs.
 
