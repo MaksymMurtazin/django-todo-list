@@ -31,11 +31,33 @@ class TaskTests(TestCase):
             self.assertContains(response, label)
         self.assertNotContains(response, "Deadline:")
 
-    def test_tags_are_prefetched_for_all_tasks(self) -> None:
+    def test_tags_are_prefetched_for_current_page(self) -> None:
         for i in range(4):
             Task.objects.create(content=f"Item {i}").tags.add(self.home, self.shop)
-        with self.assertNumQueries(2):
+        # Count, tasks on this page and their tags.
+        with self.assertNumQueries(3):
             self.client.get("/")
+
+    def test_task_pagination_preserves_order_and_navigation(self) -> None:
+        tasks = Task.objects.bulk_create([Task(content=f"Item {i}") for i in range(10)])
+        first = self.client.get("/")
+        self.assertQuerySetEqual(first.context["task_list"], list(reversed(tasks)))
+        self.assertContains(first, 'href="?page=2"')
+        self.assertNotContains(first, 'rel="prev"')
+
+        last = self.client.get("/?page=2")
+        self.assertQuerySetEqual(last.context["task_list"], [self.task])
+        self.assertContains(last, 'href="?page=1"')
+        self.assertNotContains(last, 'rel="next"')
+
+    def test_one_page_needs_no_pagination_links(self) -> None:
+        self.assertNotContains(self.client.get("/"), 'aria-label="Task pages"')
+
+    def test_toggle_returns_to_current_page(self) -> None:
+        Task.objects.bulk_create([Task(content=f"Item {i}") for i in range(10)])
+        url = reverse("todo:task-toggle", args=[self.task.pk])
+        for _ in range(2):
+            self.assertRedirects(self.client.post(url, {"page": "2"}), "/?page=2")
 
     def test_create_with_only_content(self) -> None:
         response = self.client.post(reverse("todo:task-create"), {"content": "Read"})

@@ -9,6 +9,7 @@
     <article>
       <form method="post" action="{% url 'todo:task-toggle' task.pk %}">
         {% csrf_token %}
+        <input type="hidden" name="page" value="{{ page_obj.number }}">
         {% if task.is_done %}
           <button type="submit">Undo</button>
         {% else %}
@@ -39,4 +40,15 @@
   {% empty %}
     <p>No tasks yet. Use “Add task” to create your first task.</p>
   {% endfor %}
+  {% if is_paginated %}
+    <nav aria-label="Task pages" class="pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" rel="prev">Previous</a>
+      {% endif %}
+      <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" rel="next">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
 {% endblock %}
