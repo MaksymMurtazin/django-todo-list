@@ -1,0 +1,54 @@
+{% extends "todo/base.html" %}
+
+{% block content %}
+  <header>
+    <h1>TODO list</h1>
+    <a class="button primary" href="{% url 'todo:task-create' %}">Add task</a>
+  </header>
+  {% for task in task_list %}
+    <article>
+      <form method="post" action="{% url 'todo:task-toggle' task.pk %}">
+        {% csrf_token %}
+        <input type="hidden" name="page" value="{{ page_obj.number }}">
+        {% if task.is_done %}
+          <button type="submit">Undo</button>
+        {% else %}
+          <button class="complete" type="submit">Complete</button>
+        {% endif %}
+      </form>
+      <div>
+        <h2><span class="content">{{ task.content }}</span>
+          {% if task.is_done %}
+            <span class="done">Done</span>
+          {% else %}
+            <span class="pending">Not done</span>
+          {% endif %}
+        </h2>
+        <p class="dates">
+          <span>Created: {{ task.created_at }}</span>
+          {% if task.deadline %}
+            <span class="deadline">Deadline: {{ task.deadline }}</span>
+          {% endif %}
+        </p>
+        <p class="tags">
+          Tags: {% for tag in task.tags.all %}{{ tag }} {% empty %}None {% endfor %}
+          <a href="{% url 'todo:task-update' task.pk %}">Update</a>
+          <a href="{% url 'todo:task-delete' task.pk %}">Delete</a>
+        </p>
+      </div>
+    </article>
+  {% empty %}
+    <p>No tasks yet. Use “Add task” to create your first task.</p>
+  {% endfor %}
+  {% if is_paginated %}
+    <nav aria-label="Task pages" class="pagination">
+      {% if page_obj.has_previous %}
+        <a href="?page={{ page_obj.previous_page_number }}" rel="prev">Previous</a>
+      {% endif %}
+      <span>Page {{ page_obj.number }} of {{ paginator.num_pages }}</span>
+      {% if page_obj.has_next %}
+        <a href="?page={{ page_obj.next_page_number }}" rel="next">Next</a>
+      {% endif %}
+    </nav>
+  {% endif %}
+{% endblock %}

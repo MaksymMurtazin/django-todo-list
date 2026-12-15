@@ -1,0 +1,37 @@
+{% extends "todo/base.html" %}
+
+{% block title %}{% if object %}Update{% else %}Add{% endif %} task{% endblock %}
+{% block content %}
+  <h1>{% if object %}Update{% else %}Add{% endif %} task</h1>
+  <form method="post" class="editor">
+    {% csrf_token %}
+    {{ form.non_field_errors }}
+    <div>
+      {{ form.content.label_tag }}
+      {{ form.content }}
+      {{ form.content.errors }}
+    </div>
+    <div>
+      <label for="{{ form.deadline.id_for_label }}">Deadline <small>(optional, Kyiv time)</small></label>
+      {{ form.deadline }}
+      {{ form.deadline.errors }}
+    </div>
+    <fieldset>
+      <legend>Tags <small>(optional)</small></legend>
+      <div class="choices">
+        {% for choice in form.tags %}
+          {{ choice }}
+        {% empty %}
+          <span>No tags yet. <a href="{% url 'todo:tag-create' %}">Add a tag</a></span>
+        {% endfor %}
+      </div>
+      {{ form.tags.errors }}
+    </fieldset>
+    <label>{{ form.is_done }} Done</label>
+    {{ form.is_done.errors }}
+    <div class="actions">
+      <button type="submit" class="primary">{% if object %}Save changes{% else %}Add task{% endif %}</button>
+      <a href="{% url 'todo:task-list' %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

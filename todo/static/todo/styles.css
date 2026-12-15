@@ -1,0 +1,133 @@
+* { box-sizing: border-box; }
+
+body {
+  display: grid;
+  grid-template-columns: 14.5% minmax(0, 1fr);
+  gap: 2.75%;
+  margin: 14px 2.5% 40px 3%;
+  color: #212529;
+  font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+body > nav {
+  align-self: start;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+}
+
+body > nav a { display: block; padding: 12px 20px; }
+body > nav a + a { border-top: 1px solid #ddd; }
+a { color: #006cce; text-decoration: none; }
+a:hover { text-decoration: underline; }
+p, h1, h2 { margin: 0; }
+h1 { font-size: 2.5rem; line-height: 1.2; font-weight: 500; }
+h2 { font-size: 1rem; }
+
+header, article {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 1rem;
+}
+
+header { margin-bottom: 8px; }
+button, .button {
+  display: inline-block;
+  padding: 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  background: #6c757d;
+  color: white;
+  font: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.primary { background: #0075e5; }
+.complete { background: #10732b; }
+.danger { background: #ba2535; }
+button:hover, .button:hover { filter: brightness(.88); text-decoration: none; }
+:focus-visible { outline: 3px solid #71b7ff; outline-offset: 2px; }
+
+/* Task list */
+article {
+  flex-direction: row-reverse;
+  padding: 16px 0;
+  border-bottom: 1px solid #e1e3e5;
+}
+
+header + article { padding-top: 24px; }
+.content { white-space: pre-wrap; }
+.done { color: #08751a; }
+.pending, .errorlist { color: #d51017; }
+.dates { display: flex; flex-wrap: wrap; gap: 4px; margin: 16px 0; font-size: .8rem; }
+.deadline { color: #661820; }
+.tags, small { color: #707478; }
+
+.pagination {
+  display: flex;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+/* Tag list */
+table { width: 100%; border-collapse: collapse; text-align: left; }
+td, th { padding: 12px; border-top: 1px solid #dee2e6; vertical-align: top; }
+
+/* Editing and confirmation */
+.editor {
+  display: grid;
+  gap: 20px;
+  max-width: 36rem;
+  margin-top: 24px;
+}
+
+fieldset { min-width: 0; border: 0; margin: 0; padding: 0; }
+.editor div > label, legend { display: block; font-weight: 600; padding: 0; }
+small, .editor .choices label { font-weight: 400; }
+
+input:not([type="checkbox"]), textarea {
+  display: block;
+  width: 100%;
+  margin-top: 6px;
+  padding: 8px 12px;
+  border: 1px solid #adb5bd;
+  border-radius: 4px;
+  color: inherit;
+  background: white;
+  font: inherit;
+  resize: vertical;
+}
+
+input[type="checkbox"] {
+  width: 1rem;
+  height: 1rem;
+  margin: 0 4px 0 0;
+  vertical-align: -2px;
+  accent-color: #0075e5;
+}
+
+.actions, .choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.errorlist { list-style: none; margin: 4px 0; padding: 0; }
+
+@media (max-width: 700px) {
+  body { display: block; margin: 16px; }
+  body > nav { display: flex; margin-bottom: 20px; }
+  body > nav a { flex: 1; padding: 8px; text-align: center; }
+  body > nav a + a { border-top: none; border-left: 1px solid #ddd; }
+  h1 { font-size: 1.85rem; }
+  header { align-items: center; }
+  article { gap: 8px; }
+  .dates { margin: 10px 0; }
+  th, td { padding: 10px 4px; }
+  button, .button { padding: 6px 9px; }
+}

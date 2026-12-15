@@ -1,0 +1,17 @@
+{% extends "todo/base.html" %}
+
+{% block title %}Delete {{ kind }}{% endblock %}
+{% block content %}
+  <h1>Delete {{ kind }}</h1>
+  <form method="post" class="editor">
+    {% csrf_token %}
+    <p>Delete the {{ kind }} <strong>“{{ object }}”</strong>?</p>
+    {% if kind == "tag" %}
+      <p>This tag will be removed from all tasks. The tasks will stay on your list.</p>
+    {% endif %}
+    <div class="actions">
+      <button type="submit" class="danger">Delete {{ kind }}</button>
+      <a href="{% url cancel_url %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}

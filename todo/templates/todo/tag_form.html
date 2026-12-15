@@ -1,0 +1,14 @@
+{% extends "todo/base.html" %}
+
+{% block title %}{% if object %}Update{% else %}Add{% endif %} tag{% endblock %}
+{% block content %}
+  <h1>{% if object %}Update{% else %}Add{% endif %} tag</h1>
+  <form method="post" class="editor">
+    {% csrf_token %}
+    {{ form.as_div }}
+    <div class="actions">
+      <button type="submit" class="primary">{% if object %}Save changes{% else %}Add tag{% endif %}</button>
+      <a href="{% url 'todo:tag-list' %}">Cancel</a>
+    </div>
+  </form>
+{% endblock %}
